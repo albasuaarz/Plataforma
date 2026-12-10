@@ -3,7 +3,8 @@
 --- !u!78 &1
 TagManager:
   serializedVersion: 2
-  tags: []
+  tags:
+  - Ladder
   layers:
   - Default
   - TransparentFX
@@ -11,26 +12,26 @@ TagManager:
   - 
   - Water
   - UI
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
+  - Background
+  - Player
+  - Zombies
+  - Graves
+  - PlayerShots
+  - Crows
+  - Plants
+  - PlantShots
+  - Dragons
+  - DragonShots
+  - MovingPlatform
+  - DeathZones
+  - Diablos
+  - FlyKnights
+  - Colliders
+  - FlyingGhost
+  - FlyingGhostShot
+  - Boss
+  - Pickup
+  - TreasureBoxes
   - 
   - 
   - 
