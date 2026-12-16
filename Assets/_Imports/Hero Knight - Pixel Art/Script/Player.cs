@@ -44,6 +44,7 @@ namespace Hero
             rb = GetComponent<Rigidbody2D>();
             animator = GetComponent<Animator>();
             spriteRenderer = GetComponent<SpriteRenderer>();
+            fireLaunch = transform.GetChild(0);
 
             isBlocking = false;
             _groundFilter = new ContactFilter2D();
@@ -128,7 +129,6 @@ namespace Hero
             {
                 velocityY = JumpForce;
                 animator.SetTrigger("Jump");
-
             }
 
             if (attackAction.WasPressedThisFrame())
@@ -160,22 +160,11 @@ namespace Hero
             Vector3 scale = transform.localScale;
             transform.localScale = (isRight ? new Vector3(1, 1, 1) : new Vector3(-1, 1, 1));
         }
-
-        private void IsOnGrounded()
+        private bool IsOnGrounded()
         {
-            Vector2 rayOrigin = groundCollider.bounds.center;
-            float rayLength = groundCollider.bounds.extents.y + groundRayExtraLength;
-            RaycastHit2D hit = Physics2D.Raycast(rayOrigin, Vector2.down, rayLength, groundLayers);
-            if (hit.collider != null)
-            {
-                isOnGround = true;
-            }
-            else
-            {
-                isOnGround = false;
-            }
+            isOnGround = groundCollider != null && groundCollider.IsTouching(_groundFilter);
+            return isOnGround;
         }
-
         // OnDrawGizmos se llama tanto en modo editor como en modo juego
         private void OnDrawGizmos()
         {
@@ -214,7 +203,7 @@ namespace Hero
             }
             else
             {
-                goScript.Direction = -2 * speed * Vector2.right;
+                goScript.Direction = 2 * speed * Vector2.right;
             }
         }
     }
