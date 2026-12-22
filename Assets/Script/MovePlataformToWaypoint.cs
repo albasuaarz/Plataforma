@@ -1,43 +1,51 @@
+
 using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody2D))]
 public class MovePlataformToWaypoint : MonoBehaviour
 {
     public enum PathMode
-    { 
-        PingPong, Closed 
+    {
+        PingPong,
+        Closed
     }
 
     public enum StartDirection
     {
-        Forward, Reverse
+        Forward,
+        Reverse
     }
 
     private Rigidbody2D _rigidbody2D;
-    private Collider2D _platformCollider;
-    private Rigidbody2D _playerRb;
 
     private Vector2 _startPosition;
     private Vector2 currentPosition;
 
-    [SerializeField] private Transform[] waypoints; //Lista de puntos
+    public Vector2 Velocity { get; private set; }
+
+    [Header("Trayectoria")]
+    [SerializeField] private Transform[] waypoints;
     [SerializeField] private float speed = 2f;
-    [SerializeField] private PathMode pathMode = PathMode.PingPong; 
+
+    [SerializeField] private PathMode pathMode = PathMode.PingPong;
     [SerializeField] private StartDirection startDirection = StartDirection.Forward;
-    [SerializeField] private bool sticky = true;
-    private bool playerOnPlataform = false;
+
+    [Header("Comportamiento")]
+    public bool sticky = true;
+
     private int currentWaypoint = 0;
     private bool isMovingForward = true;
     private bool isMoving = true;
 
-    void Awake()
+    private void Awake()
     {
         _rigidbody2D = GetComponent<Rigidbody2D>();
-        _platformCollider = GetComponent<Collider2D>();
+
         _rigidbody2D.bodyType = RigidbodyType2D.Kinematic;
+
         _startPosition = _rigidbody2D.position;
 
-        // situamos el primer waypoint como posición inicial de la plataforma
+        // Situar el primer waypoint en la posición inicial
         if (waypoints != null && waypoints.Length > 0 && waypoints[0] != null)
         {
             waypoints[0].position = _startPosition;
@@ -52,7 +60,7 @@ public class MovePlataformToWaypoint : MonoBehaviour
             return;
         }
 
-        //haremos una comprobación para ver si faltan waypoints entre numeros (por ejemplo el 1 al 3 y falta el 2)
+        // Comprobar que todos los waypoints estén asignados
         for (int i = 0; i < waypoints.Length; i++)
         {
             if (waypoints[i] == null)
@@ -64,7 +72,7 @@ public class MovePlataformToWaypoint : MonoBehaviour
 
         isMoving = true;
 
-        // nos movemos según la dirección
+        // Establecer dirección inicial
         if (startDirection == StartDirection.Forward)
         {
             currentWaypoint = 1;
@@ -77,30 +85,29 @@ public class MovePlataformToWaypoint : MonoBehaviour
         }
     }
 
-    void FixedUpdate()
+    private void FixedUpdate()
     {
         if (!isMoving || waypoints.Length <= 1)
         {
+            Velocity = Vector2.zero;
             return;
         }
 
         Vector2 previousPosition = _rigidbody2D.position;
 
-        // Calcular la nueva posición de la plataforma
+        // Calcular nueva posición
         currentPosition = Vector2.MoveTowards(
             previousPosition,
             waypoints[currentWaypoint].position,
             speed * Time.fixedDeltaTime
         );
 
+        // Calcular velocidad de la plataforma
         Vector2 movement = currentPosition - previousPosition;
 
-        // sticky
-        if (sticky && playerOnPlataform && _playerRb != null)
-        {
-            _playerRb.position += Vector2.right * movement.x;
-        }
+        Velocity = movement / Time.fixedDeltaTime;
 
+        // Mover únicamente la plataforma
         _rigidbody2D.MovePosition(currentPosition);
 
         // Comprobar si ha llegado al waypoint
@@ -136,63 +143,34 @@ public class MovePlataformToWaypoint : MonoBehaviour
                     currentWaypoint++;
 
                     if (currentWaypoint >= waypoints.Length)
-                    {
                         currentWaypoint = 0;
-                    }
                 }
                 else
                 {
                     currentWaypoint--;
 
                     if (currentWaypoint < 0)
-                    {
                         currentWaypoint = waypoints.Length - 1;
-                    }
                 }
             }
         }
     }
 
-    // detectamos al jugador en la plataforma
-    private void OnCollisionStay2D(Collision2D collision)
-    {
-        if (collision.gameObject.CompareTag("Player"))
-        {
-            // Comprobar que el jugador está encima de la plataforma
-            if (collision.collider.bounds.min.y >= _platformCollider.bounds.max.y - 0.15f)
-            {
-                _playerRb = collision.rigidbody;
-                playerOnPlataform = _playerRb != null;
-            }
-        }
-    }
+    // -------------------------------------------------
+    // GIZMOS
+    // -------------------------------------------------
 
-    // borramos la detección del jugador sobre la plataforma si lo abandona
-    private void OnCollisionExit2D(Collision2D collision)
-    {
-        if (collision.gameObject.CompareTag("Player"))
-        {
-            playerOnPlataform = false;
-            _playerRb = null;
-        }
-    }
-
-    // Gizmo: visualización de la trayectoria
-    void OnDrawGizmos()
+    private void OnDrawGizmos()
     {
         if (waypoints == null || waypoints.Length == 0)
-        {
             return;
-        }
 
         Gizmos.color = Color.cyan;
 
         for (int i = 0; i < waypoints.Length; i++)
         {
             if (waypoints[i] == null)
-            {
                 continue;
-            }
 
             Gizmos.DrawWireSphere(waypoints[i].position, 0.1f);
 
@@ -205,7 +183,7 @@ public class MovePlataformToWaypoint : MonoBehaviour
             }
         }
 
-        // Cerrar visualmente el recorrido en modo Closed
+        // Cerrar visualmente el recorrido
         if (pathMode == PathMode.Closed && waypoints.Length > 1
             && waypoints[0] != null && waypoints[waypoints.Length - 1] != null)
         {
